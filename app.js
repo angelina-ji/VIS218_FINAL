@@ -1,4 +1,4 @@
-import {collection,stamp} from './collection.js?v=orientation-2';
+import {collection,stamp} from './collection.js?v=m-bold-1';
 const app=document.querySelector('#app'),locationLabel=document.querySelector('#location'),announce=document.querySelector('#announcement');
 const names=['Junji Ito','Hayao Miyazaki'];
 const asset=a=>a.background||`assets/${a.hash}.webp`;
