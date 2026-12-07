@@ -71,3 +71,11 @@ body,.viewing-pair,.viewing-end{background:var(--paper)}
 
 body.viewing-pair{background:var(--paper)}
 .minimal-intro .portrait figcaption{text-align:center}
+
+/* Captions sit in the margin above the artwork, as in the book. */
+.viewing-pair .world{padding-top:24px}
+.viewing-pair .image-meta,.viewing-pair .stacked .image-meta{top:-19px;left:auto;right:0;padding:0;background:transparent;font:11px/1.2 Georgia,'Times New Roman',serif;white-space:nowrap;z-index:auto}
+.minimal-intro .portraits{display:flex;justify-content:center;align-items:flex-start;gap:64px;width:auto;max-width:100%}
+.minimal-intro .portrait{width:auto;min-width:0}
+.minimal-intro .portrait img{width:auto;height:min(37svh,340px);max-width:100%;object-fit:contain}
+@media(max-width:699px){.minimal-intro .portraits{gap:24px;width:100%}.minimal-intro .portrait{width:calc(50% - 12px)}.minimal-intro .portrait img{width:100%;height:auto}.viewing-pair .image-meta,.viewing-pair .stacked .image-meta{font-size:10px;top:-17px;right:0;left:auto;padding:0;background:transparent}}
