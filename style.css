@@ -32,3 +32,18 @@ body.viewing-pair{background:#fff;overflow:hidden}
 .viewing-pair .pair.side-top .world:last-child{align-items:flex-start}
 .viewing-pair .pair.side-bottom .world:last-child{align-items:flex-end}
 @media(max-width:699px){.viewing-pair .pair{display:flex;flex-direction:column;align-items:center;justify-content:center}.viewing-pair .pair .world{flex:none;align-items:center;justify-content:center}}
+
+.viewing-end{background:#fff;overflow:hidden}
+.viewing-end header{display:none}
+.viewing-end main{min-height:100svh}
+.collection-canvas{height:100svh;position:relative}
+.collage-board{position:absolute;inset:0 0 68px}
+.collage-piece{position:absolute;overflow:visible;touch-action:none;user-select:none;pointer-events:none;filter:drop-shadow(1px 3px 2px #20251e20)}
+.collage-hit{pointer-events:fill;cursor:grab}
+.collage-piece.dragging{filter:drop-shadow(3px 8px 7px #20251e38)}
+.collage-piece.dragging .collage-hit{cursor:grabbing}
+.collage-piece:focus{outline:none}
+.collage-piece:focus-visible .collage-hit{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:3 3}
+.collage-footer{position:absolute;bottom:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:16px;font:20px Cormorant,Georgia,serif}
+.collage-footer .button{background:#fff}
+@media(max-width:699px){.collage-footer{font-size:17px}.collage-board{bottom:80px}}

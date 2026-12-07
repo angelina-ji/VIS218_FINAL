@@ -4,8 +4,9 @@ const names=['Junji Ito','Hayao Miyazaki'];
 const asset=a=>a.background||`assets/${a.hash}.webp`;
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const states=collection.map(()=>[{x:0,y:0},{x:0,y:0}]);
+const collagePositions=[];
 let pairIndex=0,screen='intro',cleanup=[],topLayer=5;
-function clear(){document.body.classList.remove('viewing-pair');cleanup.forEach(fn=>fn());cleanup=[];app.replaceChildren();}
+function clear(){document.body.classList.remove('viewing-pair','viewing-end');cleanup.forEach(fn=>fn());cleanup=[];app.replaceChildren();}
 function announceText(t){announce.textContent=t;}
 function imageTag(a,x,y){return `<image href="${asset(a)}" x="${x}" y="${y}" width="${a.rect.width}" height="${a.rect.height}" preserveAspectRatio="none"/>`;}
 function shape(a){return a.path||stamp;}
@@ -39,5 +40,29 @@ function createWorld(a,side,index){const h=a.hole,path=shape(a),id=`${index}-${s
  piece.addEventListener('pointerup',release);piece.addEventListener('pointercancel',event=>{if(drag)release(event);});piece.addEventListener('lostpointercapture',()=>{drag=null;piece.classList.remove('dragging');});piece.addEventListener('dblclick',reset);
  piece.addEventListener('keydown',event=>{const step=event.shiftKey?30:12;let handled=true;piece.classList.remove('returning');switch(event.key){case 'ArrowLeft':position.x-=step;break;case 'ArrowRight':position.x+=step;break;case 'ArrowUp':position.y-=step;break;case 'ArrowDown':position.y+=step;break;case 'Enter':case ' ':position.y=distance()>60?0:a.rect.height-(h.y-a.rect.y)+15;position.x=0;break;case 'Escape':event.preventDefault();reset();return;default:handled=false;}if(handled){event.preventDefault();event.stopPropagation();piece.style.zIndex=String(++topLayer);draw();updateProgress();}});draw();}
 function updateProgress(){if(screen!=='pair')return;const removed=states[pairIndex].filter(p=>Math.hypot(p.x,p.y)>110).length;document.querySelector('#next').disabled=removed!==2;document.querySelector('#hint').textContent=removed===2?'Two imagined worlds. Two everyday outlooks.':removed===1?'Pull away the other fragment to continue.':'Hold an outlined piece and pull it away.';}
-function ending(){clear();screen='end';locationLabel.textContent='End of collection';const pair=collection.at(-1);app.innerHTML=`<section class="end"><h1>Back in this world.</h1><div class="souvenirs">${pair.map((a,i)=>`<svg class="souvenir" viewBox="0 0 ${a.hole.width} ${a.hole.height}" role="img" aria-label="Collected fragment from ${escape(a.title)}">${fragmentMarkup(a,`end-${i}`)}</svg>`).join('')}</div><p class="end-copy">A fragment of what could be.<br>A different way of looking at what is.</p><div class="end-footer"><button class="button" id="last">Previous pair</button><span>Angelina Ji / VIS 218</span></div></section>`;document.querySelector('#last').onclick=()=>showPair(collection.length-1);window.scrollTo({top:0,behavior:'instant'});}
+function ending(){
+ clear();screen='end';document.body.classList.add('viewing-end');
+ const pieces=collection.flat();
+ app.innerHTML=`<section class="collection-canvas" aria-label="Arrange your collected fragments"><div class="collage-board"></div><footer class="collage-footer"><button class="button" id="last">Previous pair</button><p>Arrange what you’ve collected.</p></footer></section>`;
+ const board=document.querySelector('.collage-board');
+ pieces.forEach((a,i)=>{
+  const el=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  el.classList.add('collage-piece');el.setAttribute('viewBox',`0 0 ${a.hole.width} ${a.hole.height}`);el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',`Move collected fragment ${i+1} from ${a.title} by ${names[i%2]}. Drag or use arrow keys.`);
+  el.innerHTML=fragmentMarkup(a,`collage-${i}`)+`<path class="collage-hit" d="${shape(a)}" fill="transparent"/>`;
+  board.append(el);
+  const columns=board.clientWidth<700?2:5,rows=Math.ceil(pieces.length/columns);
+  const pos=collagePositions[i]||(collagePositions[i]={x:(i%columns+.5)/columns,y:(Math.floor(i/columns)+.5)/rows});
+  let w=0,h=0,drag=null;
+  const draw=()=>{const b=board.getBoundingClientRect();w=Math.min(b.width/columns*.85,b.height/rows*.78);h=w*a.hole.height/a.hole.width;if(h>b.height/rows*.85){h=b.height/rows*.85;w=h*a.hole.width/a.hole.height;}el.style.width=w+'px';el.style.height=h+'px';el.style.left=Math.max(0,Math.min(b.width-w,pos.x*b.width-w/2))+'px';el.style.top=Math.max(0,Math.min(b.height-h,pos.y*b.height-h/2))+'px';};
+  const raise=()=>el.style.zIndex=String(++topLayer);
+  el.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();raise();el.focus({preventScroll:true});drag={id:e.pointerId,x:e.clientX,y:e.clientY,px:pos.x,py:pos.y};el.setPointerCapture(e.pointerId);el.classList.add('dragging');});
+  el.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const b=board.getBoundingClientRect();pos.x=Math.max(w/2/b.width,Math.min(1-w/2/b.width,drag.px+(e.clientX-drag.x)/b.width));pos.y=Math.max(h/2/b.height,Math.min(1-h/2/b.height,drag.py+(e.clientY-drag.y)/b.height));draw();});
+  const release=e=>{if(!drag||drag.id!==e.pointerId)return;drag=null;el.classList.remove('dragging');if(el.hasPointerCapture(e.pointerId))el.releasePointerCapture(e.pointerId);};
+  el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);el.addEventListener('lostpointercapture',()=>{drag=null;el.classList.remove('dragging');});
+  el.addEventListener('keydown',e=>{const b=board.getBoundingClientRect(),step=e.shiftKey?30:10;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();raise();pos.x=Math.max(w/2/b.width,Math.min(1-w/2/b.width,pos.x+(e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0)/b.width));pos.y=Math.max(h/2/b.height,Math.min(1-h/2/b.height,pos.y+(e.key==='ArrowDown'?step:e.key==='ArrowUp'?-step:0)/b.height));draw();});
+  const resize=new ResizeObserver(draw);resize.observe(board);cleanup.push(()=>resize.disconnect());draw();
+ });
+ document.querySelector('#last').onclick=()=>showPair(collection.length-1);window.scrollTo({top:0,behavior:'instant'});
+}
+
 intro();
