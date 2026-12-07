@@ -84,3 +84,7 @@ body.viewing-pair{background:var(--paper)}
 .viewing-pair .world{padding-top:0}
 .viewing-pair .pair>.image-meta{position:absolute;top:auto;right:auto;left:auto;bottom:auto;margin:0;padding:0;background:transparent;font:12px/1.25 Georgia,'Times New Roman',serif;pointer-events:none;white-space:nowrap;z-index:0}
 @media(max-width:699px){.viewing-pair .pair>.image-meta{font-size:10px}}
+
+/* Keep cutout guides legible at every image scale. */
+.piece .boundary{stroke-width:2.5;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.piece:focus-visible .boundary{stroke-width:3}
