@@ -1,4 +1,4 @@
-import {collection,stamp} from './collection.js?v=minimal-1';
+import {collection,stamp} from './collection.js?v=howl-quote-2';
 const app=document.querySelector('#app'),locationLabel=document.querySelector('#location'),announce=document.querySelector('#announcement');
 const names=['Junji Ito','Hayao Miyazaki'];
 const asset=a=>a.background||`assets/${a.hash}.webp`;
