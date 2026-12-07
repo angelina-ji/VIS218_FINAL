@@ -26,3 +26,9 @@ body.viewing-pair{background:#fff;overflow:hidden}
 .viewing-pair .footer-controls button:disabled{opacity:.6}
 
 @media(max-width:699px){.viewing-pair .pair{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.viewing-pair .world:first-child{justify-content:flex-start}.viewing-pair .world:last-child{justify-content:flex-end}.viewing-pair .world-controls{bottom:auto;top:14px}.viewing-pair .world:last-child .world-controls{top:auto;bottom:70px}}
+
+.viewing-pair .pair.stacked{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.viewing-pair .pair.stacked .world{flex:none;align-items:center;justify-content:center}
+.viewing-pair .pair.side-top .world:last-child{align-items:flex-start}
+.viewing-pair .pair.side-bottom .world:last-child{align-items:flex-end}
+@media(max-width:699px){.viewing-pair .pair{display:flex;flex-direction:column;align-items:center;justify-content:center}.viewing-pair .pair .world{flex:none;align-items:center;justify-content:center}}
