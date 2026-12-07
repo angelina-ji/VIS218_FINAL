@@ -27,12 +27,28 @@ function showPair(index){clear();document.body.classList.add('viewing-pair');scr
  updateProgress();window.scrollTo({top:0,behavior:'instant'});
  if(index+1<collection.length)collection[index+1].forEach(a=>{const im=new Image();im.src=asset(a);});
 }
+function placeCaptions(){
+ const pair=document.querySelector('.pair');if(!pair)return;
+ const area=pair.getBoundingClientRect(),images=[...pair.querySelectorAll('.scene')].map(e=>{const b=e.getBoundingClientRect();return {x:b.left-area.left,y:b.top-area.top,w:b.width,h:b.height};});
+ const gap=16,pad=12;
+ const overlaps=(a,b)=>a.x<b.x+b.w+4&&a.x+a.w>b.x-4&&a.y<b.y+b.h+4&&a.y+a.h>b.y-4;
+ const placed=[...document.querySelectorAll('.footer-controls button')].map(e=>{const b=e.getBoundingClientRect();return {x:b.left-area.left,y:b.top-area.top,w:b.width,h:b.height};});
+ pair.querySelectorAll('.image-meta').forEach(el=>{
+  const side=Number(el.dataset.side),b=images[side];if(!b)return;
+  el.style.visibility='hidden';const w=el.offsetWidth,h=el.offsetHeight;
+  const leftTop={x:b.x-gap-w,y:b.y+pad},rightBottom={x:b.x+b.w+gap,y:b.y+b.h-pad-h},rightTop={x:b.x+b.w+gap,y:b.y+pad},above={x:b.x+b.w-w-pad,y:b.y-gap-h},below={x:b.x+b.w-w-pad,y:b.y+b.h+gap};
+  const stacked=pair.classList.contains('stacked')||area.width<700;
+  const candidates=stacked?(side===0?[leftTop,rightTop,above,below]:[rightBottom,leftTop,below,above]):pair.classList.contains('side-bottom')?(side===0?[rightTop,above,below]:[above,below,rightBottom]):(side===0?[rightBottom,rightTop,below]:[below,above,rightBottom]);
+  const candidate=candidates.find(p=>p.x>=pad&&p.y>=8&&p.x+w<=area.width-pad&&p.y+h<=area.height-8&&!images.some(im=>overlaps({...p,w,h},im))&&!placed.some(im=>overlaps({...p,w,h},im)));
+  if(candidate){el.style.left=candidate.x+'px';el.style.top=candidate.y+'px';el.style.visibility='visible';placed.push({...candidate,w,h});}
+ });
+}
 function createWorld(a,side,index){const h=a.hole,path=shape(a),id=`${index}-${side}`;const world=document.createElement('section');world.className='world';world.innerHTML=`<div class="scene"><p class="image-meta">${escape(a.title)} (${a.year})</p>${originalMarkup(a,id)}<svg class="piece${a.cutout?' custom':''}" viewBox="0 0 ${h.width} ${h.height}" style="left:${(h.x-a.rect.x)/a.rect.width*100}%;top:${(h.y-a.rect.y)/a.rect.height*100}%;width:${h.width/a.rect.width*100}%;height:${h.height/a.rect.height*100}%" tabindex="0" role="button" aria-label="Drag the fragment from ${escape(a.title)}. Use arrow keys to move it, Enter to lift, or Escape to put back.">${fragmentMarkup(a,`clip-${id}`)}<path class="hit" d="${path}" fill="transparent"/><path class="boundary" d="${path}"/></svg></div>`;
- document.querySelector('.pair').append(world);const scene=world.querySelector('.scene'),piece=world.querySelector('.piece'),position=states[index][side];let drag=null;let scale=scene.getBoundingClientRect().width/a.rect.width;
+ document.querySelector('.pair').append(world);const caption=world.querySelector('.image-meta');caption.dataset.side=side;document.querySelector('.pair').append(caption);const scene=world.querySelector('.scene'),piece=world.querySelector('.piece'),position=states[index][side];let drag=null;let scale=scene.getBoundingClientRect().width/a.rect.width;
  const distance=()=>Math.hypot(position.x,position.y);
  const draw=()=>{piece.style.transform=`translate3d(${position.x*scale}px,${position.y*scale}px,0)`;piece.classList.toggle('detached',distance()>8);};
  const reset=()=>{drag=null;piece.classList.remove('dragging');piece.classList.add('returning');position.x=position.y=0;draw();updateProgress();announceText(`${names[side]}’s fragment is back in place.`);};
- const fit=()=>{const area=document.querySelector('.pair').getBoundingClientRect();const ratios=collection[index].map(a=>a.rect.width/a.rect.height);let width,height;if([0,2,4].includes(index)||area.width<700){width=Math.min(area.width,(area.height-48)/(1/ratios[0]+1/ratios[1]));height=width/ratios[side];}else{const leftWidth=Math.min((area.height-24)*ratios[0],area.width*.6);width=side===0?leftWidth:area.width-leftWidth;height=Math.min(area.height-24,width/ratios[side]);width=height*ratios[side];document.querySelector('.pair').style.gridTemplateColumns=leftWidth+'px 1fr';}scene.style.width=width+'px';scene.style.height=height+'px';};fit();
+ const fit=()=>{const area=document.querySelector('.pair').getBoundingClientRect();const ratios=collection[index].map(a=>a.rect.width/a.rect.height);let width,height;if([0,2,4].includes(index)||area.width<700){width=Math.min(area.width,area.height/(1/ratios[0]+1/ratios[1]));height=width/ratios[side];}else{const leftWidth=Math.min(area.height*ratios[0],area.width*.6);width=side===0?leftWidth:area.width-leftWidth;height=Math.min(area.height,width/ratios[side]);width=height*ratios[side];document.querySelector('.pair').style.gridTemplateColumns=leftWidth+'px 1fr';}scene.style.width=width+'px';scene.style.height=height+'px';placeCaptions();};fit();
  const resize=new ResizeObserver(()=>{fit();scale=scene.getBoundingClientRect().width/a.rect.width;draw();});resize.observe(document.querySelector('.pair'));cleanup.push(()=>resize.disconnect());
  piece.addEventListener('pointerdown',event=>{if(event.button!==0||drag)return;event.preventDefault();piece.classList.remove('returning');piece.style.zIndex=String(++topLayer);const b=scene.getBoundingClientRect();drag={id:event.pointerId,cx:event.clientX,cy:event.clientY,x:position.x,y:position.y,baseX:b.left+(h.x-a.rect.x)*scale,baseY:b.top+(h.y-a.rect.y)*scale};piece.setPointerCapture(event.pointerId);piece.classList.add('dragging');piece.focus({preventScroll:true});});
  piece.addEventListener('pointermove',event=>{if(!drag||drag.id!==event.pointerId)return;event.preventDefault();let x=drag.x+(event.clientX-drag.cx)/scale,y=drag.y+(event.clientY-drag.cy)/scale;const size=h.width*scale;x=Math.max((24-size-drag.baseX)/scale,Math.min((innerWidth-24-drag.baseX)/scale,x));y=Math.max((24-h.height*scale-drag.baseY)/scale,Math.min((innerHeight-24-drag.baseY)/scale,y));position.x=x;position.y=y;draw();updateProgress();});
