@@ -47,3 +47,27 @@ body.viewing-pair{background:#fff;overflow:hidden}
 .collage-footer{position:absolute;bottom:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:16px;font:20px Cormorant,Georgia,serif}
 .collage-footer .button{background:#fff}
 @media(max-width:699px){.collage-footer{font-size:17px}.collage-board{bottom:80px}}
+
+/* Shared neutral canvas and restrained editorial typography. */
+:root{--paper:#eeeeeb;--ink:#242522;--line:#c9cac5}
+body,.viewing-pair,.viewing-end{background:var(--paper)}
+.viewing-intro header{display:none}
+.viewing-intro main{min-height:100svh}
+.minimal-intro{max-width:none;height:100svh;min-height:0;padding:28px 32px 20px}
+.minimal-intro h1{font:400 24px/1.15 Arial,Helvetica,sans-serif;letter-spacing:-.035em;margin:0}
+.minimal-intro .portraits{width:min(60%,660px);gap:80px;margin:auto;align-items:start}
+.minimal-intro .portrait img{height:clamp(160px,37svh,360px);width:100%;object-fit:contain;object-position:bottom}
+.minimal-intro .portrait figcaption{font:12px/1.4 Arial,Helvetica,sans-serif;letter-spacing:0;margin-top:12px;text-align:left}
+.intro-bottom{display:flex;align-items:center;justify-content:space-between;gap:24px;font:12px/1.5 Arial,Helvetica,sans-serif}
+.button{font:12px/1.2 Arial,Helvetica,sans-serif;padding:11px 15px;min-height:40px}
+.viewing-pair .footer-controls button,.viewing-pair .put-back,.collage-footer .button{background:var(--paper)}
+.viewing-pair .footer-controls .primary{background:var(--ink)}
+.collage-footer{font:12px/1.4 Arial,Helvetica,sans-serif}
+.image-meta{position:absolute;top:12px;left:12px;margin:0;padding:5px 7px;background:var(--paper);font:11px/1.3 Arial,Helvetica,sans-serif;z-index:3;pointer-events:none;white-space:nowrap}
+.image-meta span{margin-left:12px;color:#62645e;font-variant-numeric:tabular-nums}
+.stacked .image-meta{left:calc(100% + 12px);top:12px;padding:0;background:transparent}
+@media(max-width:900px){.stacked .image-meta{left:12px;padding:5px 7px;background:var(--paper)}}
+@media(max-width:699px){.minimal-intro{padding:22px 18px 18px}.minimal-intro .portraits{width:100%;gap:24px}.minimal-intro .portrait img{height:29svh}.intro-bottom{align-items:flex-end}.intro-bottom p{max-width:180px}.image-meta{font-size:10px;top:8px;left:8px}.image-meta span{margin-left:8px}.collage-footer{font-size:12px}}
+
+body.viewing-pair{background:var(--paper)}
+.minimal-intro .portrait figcaption{text-align:center}
