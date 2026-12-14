@@ -88,3 +88,11 @@ body.viewing-pair{background:var(--paper)}
 /* Keep cutout guides legible at every image scale. */
 .piece .boundary{stroke-width:2.5;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
 .piece:focus-visible .boundary{stroke-width:3}
+
+.head-portrait{position:relative}
+.author-scene{position:relative;width:100%;height:100%}
+.minimal-intro .head-portrait{width:min(27vw,272px)}
+.minimal-intro .head-portrait img{position:relative;display:block;width:100%;height:auto;pointer-events:none}
+.author-name{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font:16px/1.25 Arial,Helvetica,sans-serif;padding:10px;background:var(--paper)}
+.author-head{z-index:2}
+@media(max-width:699px){.minimal-intro .head-portrait{width:calc(50% - 12px)}.author-name{font-size:12px;padding:5px}}
