@@ -62,15 +62,15 @@ function createWorld(a,side,index){const h=a.hole,path=shape(a),id=`${index}-${s
 function updateProgress(){if(screen!=='pair')return;const removed=states[pairIndex].filter(p=>Math.hypot(p.x,p.y)>110).length;document.querySelector('#next').disabled=removed!==2;document.querySelector('#hint').textContent=removed===2?'Two imagined worlds. Two everyday outlooks.':removed===1?'Pull away the other fragment to continue.':'Hold an outlined piece and pull it away.';}
 function ending(){
  clear();screen='end';document.body.classList.add('viewing-end');
- const pieces=collection.flat();
+ const pieces=[...collection.flat(),...authors.map(a=>({title:a.name,cutout:a.head,path:a.path,hole:{width:a.box[2]-a.box[0],height:a.box[3]-a.box[1]},authorHead:true}))];
  app.innerHTML=`<section class="collection-canvas" aria-label="Arrange your collected fragments"><div class="collage-board"></div><footer class="collage-footer"><button class="button" id="last">Previous pair</button><p>Arrange what you’ve collected.</p></footer></section>`;
  const board=document.querySelector('.collage-board');
  pieces.forEach((a,i)=>{
   const el=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  el.classList.add('collage-piece');el.setAttribute('viewBox',`0 0 ${a.hole.width} ${a.hole.height}`);el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',`Move collected fragment ${i+1} from ${a.title} by ${names[i%2]}. Drag or use arrow keys.`);
+  el.classList.add('collage-piece');el.setAttribute('viewBox',`0 0 ${a.hole.width} ${a.hole.height}`);el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',a.authorHead?`Move ${a.title}’s head. Drag or use arrow keys.`:`Move collected fragment ${i+1} from ${a.title} by ${names[i%2]}. Drag or use arrow keys.`);
   el.innerHTML=fragmentMarkup(a,`collage-${i}`)+`<path class="collage-hit" d="${shape(a)}" fill="transparent"/>`;
   board.append(el);
-  const columns=board.clientWidth<700?2:5,rows=Math.ceil(pieces.length/columns);
+  const columns=board.clientWidth<700?3:6,rows=Math.ceil(pieces.length/columns);
   const pos=collagePositions[i]||(collagePositions[i]={x:(i%columns+.5)/columns,y:(Math.floor(i/columns)+.5)/rows});
   let w=0,h=0,drag=null;
   const draw=()=>{const b=board.getBoundingClientRect();w=Math.min(b.width/columns*.85,b.height/rows*.78);h=w*a.hole.height/a.hole.width;if(h>b.height/rows*.85){h=b.height/rows*.85;w=h*a.hole.width/a.hole.height;}el.style.width=w+'px';el.style.height=h+'px';el.style.left=Math.max(0,Math.min(b.width-w,pos.x*b.width-w/2))+'px';el.style.top=Math.max(0,Math.min(b.height-h,pos.y*b.height-h/2))+'px';};
